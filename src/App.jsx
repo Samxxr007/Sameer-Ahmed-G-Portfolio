@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from "react";
-import { motion as Motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { motion as Motion, useScroll, useTransform, useReducedMotion, useInView } from "framer-motion";
 import { ArrowUpRight, ArrowDown, ArrowUp, Menu, X, Github, Linkedin, Mail } from "lucide-react";
 import { projects, experiences, certificates, skillGroups } from "./portfolioData";
+import LiveScene from "./components/LiveScene";
 import ResumeModal from "./components/ResumeModal";
 import portrait from "./assets/Sameer Ahmed G.jpg";
 
@@ -13,24 +14,25 @@ function Reveal({children,className=""}) {
  const reduced=useReducedMotion();
  return <Motion.div className={className} initial={reduced?false:{opacity:0,y:22}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.12}} transition={{duration:.65,ease:[.22,1,.36,1]}}>{children}</Motion.div>;
 }
-function Heading({n,label,title,description}) {return <div className="section-heading"><div className="eyebrow"><span>{n} /</span> {label}</div><div><h2>{title}</h2>{description&&<p>{description}</p>}</div></div>}
-function Orbital({scroll}) {
- const reduced=useReducedMotion(); const rotate=useTransform(scroll,[0,1],[0,35]); const y=useTransform(scroll,[0,1],[0,85]);
- return <Motion.div className="orbital" style={reduced?{}:{rotate,y}} aria-hidden="true"><svg viewBox="0 0 480 480" fill="none">
- <defs><radialGradient id="orb"><stop stopColor="#4f9bcb" stopOpacity=".20"/><stop offset="1" stopColor="#4f9bcb" stopOpacity="0"/></radialGradient></defs>
- <circle cx="240" cy="240" r="222" stroke="#465564" strokeDasharray="1 8"/><circle cx="240" cy="240" r="192" stroke="#314352"/><circle cx="240" cy="240" r="141" stroke="#3b596c" strokeDasharray="5 8"/><circle cx="240" cy="240" r="185" fill="url(#orb)"/>
- {Array.from({length:18},(_,i)=><ellipse key={i} cx="240" cy="240" rx="195" ry={36+i*4} transform={'rotate('+i*10+' 240 240)'} stroke={i%4===0?"#69c5f4":"#496575"} opacity={i%4===0?.72:.32} strokeWidth=".9"/>)}
- <g className="orbit-core"><circle cx="240" cy="240" r="8" fill="#a9e0ff"/><circle cx="240" cy="240" r="19" stroke="#a9e0ff" opacity=".45"/></g>
- <path d="M240 12v456M12 240h456" stroke="#647b8b" strokeDasharray="2 11" opacity=".5"/>
- <circle cx="240" cy="45" r="4" fill="#9bddff"/><circle cx="405" cy="315" r="4" fill="#9bddff"/><circle cx="91" cy="151" r="3" fill="#9bddff"/>
- </svg><span className="orbit-label orb-top">FIG 01 / CONNECTED SYSTEMS</span><span className="orbit-label orb-bottom">MOBILE · WEB · INTELLIGENCE</span></Motion.div>;
+function Heading({n,label,title,description}) {
+ const ref=useRef(null);const reduced=useReducedMotion();const {scrollYProgress}=useScroll({target:ref,offset:["start end","end start"]});
+ const x=useTransform(scrollYProgress,[0,.35,1],[30,0,-12]);
+ return <div ref={ref} className="section-heading"><div className="eyebrow"><span>{n} /</span> {label}</div><Motion.div style={reduced?{}:{x}}><h2>{title}</h2>{description&&<p>{description}</p>}</Motion.div></div>;
 }
 function ProjectVisual({p,index}) {
  const steps=p.architecture?.split("→").map(s=>s.trim())||[];
- return <div className={'project-visual visual-'+index%4}><div className="visual-header"><span>SA / SYSTEM STUDY</span><span>{fmt(index+1)}</span></div>
+ const [active,setActive]=useState(0);
+ const reduced=useReducedMotion();
+ const diagramRef=useRef(null);
+ const {scrollYProgress}=useScroll({target:diagramRef,offset:["start end","end start"]});
+ const tilt=useTransform(scrollYProgress,[0,.5,1],[8,0,-8]);
+ const visible=useInView(diagramRef,{amount:.45});
+ const [playing,setPlaying]=useState(true);
+ useEffect(()=>{if(!visible||!playing||reduced||!steps.length)return;const timer=setInterval(()=>setActive(i=>(i+1)%steps.length),1700);return()=>clearInterval(timer)},[visible,playing,reduced,steps.length]);
+ return <Motion.div ref={diagramRef} className={'project-visual visual-'+index%4} style={reduced?{}:{rotateX:tilt}}><div className="visual-header"><span>SA / SYSTEM STUDY</span><span>{fmt(index+1)}</span></div>
  <div className="visual-diagram" aria-label={"Architecture: "+p.architecture}>
- <div className="diagram-grid"/><div className="diagram-inner">{steps.map((s,i)=><div className="diagram-step" key={s}><span className="node-num">{fmt(i+1)}</span><span>{s}</span>{i<steps.length-1&&<span className="node-arrow" aria-hidden="true">↓</span>}</div>)}</div>
- </div><div className="visual-footer"><span>{p.category}</span><span>ARCHITECTURE / 01</span></div></div>;
+ <div className="diagram-grid"/><div className="diagram-inner">{steps.map((s,i)=><button type="button" className={"diagram-step "+(active===i?"node-active":"")} key={s} onClick={()=>{setActive(i);setPlaying(false)}} aria-pressed={active===i}><span className="node-num">{fmt(i+1)}</span><span>{s}</span>{i<steps.length-1&&<span className="node-arrow" aria-hidden="true">↓</span>}</button>)}</div>
+ </div><div className="visual-footer"><span>{p.category}</span><button className="flow-play" onClick={()=>setPlaying(p=>!p)} aria-pressed={playing}>{playing?"Ⅱ PAUSE":"▷ PLAY"}</button><span>STEP {fmt(active+1)} / {fmt(steps.length)}</span></div><div className="step-track"><span style={{width:((active+1)/steps.length*100)+"%"}}/></div></Motion.div>;
 }
 function Project({p,index}) {return <Reveal className="project-row"><ProjectVisual p={p} index={index}/><div className="project-copy"><div className="eyebrow">{fmt(index+1)} / {p.status}</div><h3>{p.title}</h3><p>{p.description}</p><div className="tags">{p.tags.map(t=><span key={t}>{t}</span>)}</div><details><summary>Engineering notes <span>+</span></summary><p>{p.architecture}</p><ul>{p.highlights.map(h=><li key={h}>{h}</li>)}</ul>{safeMetric(p)&&<small>Project-reported metrics: {p.metric}</small>}</details><div className="project-links">{p.github&&<a href={p.github} target="_blank" rel="noreferrer">Source code <ArrowUpRight size={15}/></a>}{p.deploy&&<a href={p.deploy} target="_blank" rel="noreferrer">Live project <ArrowUpRight size={15}/></a>}</div></div></Reveal>}
 export default function App(){
@@ -40,12 +42,14 @@ export default function App(){
  const featured=projects.filter(p=>featuredIds.includes(p.id));const archive=projects.filter(p=>!featuredIds.includes(p.id));const categories=["All",...new Set(projects.map(p=>p.category))];const filtered=archive.filter(p=>filter==="All"||p.category===filter);
  async function send(e){e.preventDefault();setStatus("sending");const form=e.currentTarget;try{const r=await fetch("https://formspree.io/f/mzdjdker",{method:"POST",headers:{"Accept":"application/json"},body:new FormData(form)});if(!r.ok)throw Error();form.reset();setStatus("success")}catch{setStatus("error")}}
  return <div className="portfolio">
+ <LiveScene/>
  <a className="skip" href="#main">Skip to content</a><Motion.div className="progress" style={{scaleX:scrollYProgress}}/>
  <header className="site-header"><a href="#home" className="wordmark" aria-label="Sameer Ahmed G, home">sameer<span>.</span></a><nav className={menu?"nav open":"nav"} aria-label="Main navigation">{links.map(([l,h])=><a key={h} href={h} onClick={()=>setMenu(false)}>{l}</a>)}<button onClick={()=>{setResume(true);setMenu(false)}} className="resume-link">Résumé <ArrowUpRight size={15}/></button></nav><button className="menu-toggle" aria-label={menu?"Close menu":"Open menu"} aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></header>
  <main id="main">
  <section ref={hero} className="hero shell" id="home"><div className="hero-top eyebrow"><span>INDEPENDENT ENGINEERING PORTFOLIO</span><span>CHENNAI, IN / 2026</span></div>
- <Orbital scroll={heroProgress}/><Motion.div className="hero-main" style={reduced?{}:{y:heroY}}><div className="availability"><i/> Open to engineering opportunities</div><h1>Sameer<br/>Ahmed G<span>.</span></h1><div className="hero-divider"/><div className="hero-description"><h2>Mobile &amp; full-stack<br/>developer.</h2><p>I build connected digital products, from mobile interfaces and backend systems to applied AI.</p></div><div className="hero-actions"><a className="primary" href="#projects">Explore selected work <ArrowDown size={16}/></a><button className="secondary" onClick={()=>setResume(true)}>View résumé <ArrowUpRight size={16}/></button></div></Motion.div>
+ <Motion.div className="hero-main" style={reduced?{}:{y:heroY}}><div className="availability"><i/> Open to engineering opportunities</div><h1>Sameer<br/>Ahmed G<span>.</span></h1><div className="hero-divider"/><div className="hero-signal" aria-hidden="true"><span>LIVE SYSTEM</span><div className="signal-bars">{Array.from({length:18},(_,i)=><i key={i} style={{animationDelay:(i*.08)+"s",height:(9+(i*17)%32)+"px"}}/>)}</div><span>01—07</span></div><div className="hero-description"><h2>Mobile &amp; full-stack<br/>developer.</h2><p>I build connected digital products, from mobile interfaces and backend systems to applied AI.</p></div><div className="hero-actions"><a className="primary" href="#projects">Explore selected work <ArrowDown size={16}/></a><button className="secondary" onClick={()=>setResume(true)}>View résumé <ArrowUpRight size={16}/></button></div></Motion.div>
  <div className="hero-bottom"><span>REACT NATIVE / TYPESCRIPT / GO / PYTHON</span><a href="#projects">SCROLL TO EXPLORE <ArrowDown size={14}/></a></div></section>
+ <div className="kinetic-ribbon" aria-hidden="true"><div>{Array.from({length:4},(_,i)=><span key={i}>DESIGN <b>✳</b> DEVELOP <b>✳</b> DEPLOY <b>✳</b> </span>)}</div></div>
  <section className="shell section" id="projects"><Heading n="01" label="SELECTED WORK" title="Built to solve something." description="Four selected systems spanning applied AI, product development and infrastructure."/>
  <div className="projects">{featured.map((p,i)=><Project p={p} index={i} key={p.id}/>)}</div>
  <div className="archive"><div className="archive-top"><h3>Project archive <sup>{archive.length}</sup></h3><div className="filters" aria-label="Filter projects">{categories.map(c=><button key={c} aria-pressed={filter===c} onClick={()=>setFilter(c)}>{c}</button>)}</div></div>{filtered.length===0&&<p>No projects in this category.</p>}{filtered.map((p,i)=><details className="archive-row" key={p.id}><summary><span className="mono">{fmt(i+1)}</span><span>{p.title}</span><span className="archive-category">{p.category}</span><span className="archive-plus">+</span></summary><div className="archive-detail"><p>{p.description}</p><p>{p.architecture}</p><ul>{p.highlights.map(h=><li key={h}>{h}</li>)}</ul><div className="tags">{p.tags.map(t=><span key={t}>{t}</span>)}</div><div className="project-links">{p.github&&<a href={p.github} target="_blank" rel="noreferrer">Source code <ArrowUpRight size={15}/></a>}{p.deploy&&<a href={p.deploy} target="_blank" rel="noreferrer">Live project <ArrowUpRight size={15}/></a>}</div></div></details>)}</div></section>
