@@ -1,73 +1,61 @@
-import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
-import About from "./components/About";
-import TechStack from "./components/TechStack";
-import Experience from "./components/Experience";
-import Projects from "./components/Projects";
-import Certificates from "./components/Certificates";
-import Contact from "./components/Contact";
-import ThemeCustomizer from "./components/ThemeCustomizer";
-import Preloader from "./components/Preloader";
-import DynamicBackground from "./components/DynamicBackground";
-import { ThemeProvider } from "./context/ThemeContext";
+import { useState, useRef, useEffect } from "react";
+import { motion as Motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, ArrowDown, ArrowUp, Menu, X, Github, Linkedin, Mail } from "lucide-react";
+import { projects, experiences, certificates, skillGroups } from "./portfolioData";
+import ResumeModal from "./components/ResumeModal";
+import portrait from "./assets/Sameer Ahmed G.jpg";
 
-import ClickSpark from "./components/ClickSpark";
-
-export default function App() {
-  const [isLoading, setIsLoading] = useState(true);
-
-  const handleLoadingComplete = useCallback(() => {
-    setIsLoading(false);
-  }, []);
-
-  // Prevention of scroll when loading
-  useEffect(() => {
-    if (isLoading) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
-  }, [isLoading]);
-
-  return (
-    <ThemeProvider>
-      <ClickSpark
-        sparkColor="var(--color-accent, #ff7b00)"
-        sparkSize={11}
-        sparkRadius={18}
-        sparkCount={8}
-        duration={420}
-        easing="ease-out"
-      >
-        <AnimatePresence mode="wait">
-          {isLoading ? (
-            <Preloader key="preloader" onComplete={handleLoadingComplete} />
-          ) : (
-            <motion.div
-              key="content"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, ease: [0.76, 0, 0.24, 1] }}
-              className="min-h-screen text-slate-50 font-inter selection:bg-indigo-500/30 selection:text-white pb-20"
-            >
-              <DynamicBackground />
-              <ThemeCustomizer />
-              <Navbar />
-              <main className="flex flex-col items-center w-full">
-                <Hero />
-                <About />
-                <TechStack />
-                <Experience />
-                <Projects />
-                <Certificates />
-                <Contact />
-              </main>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </ClickSpark>
-    </ThemeProvider>
-  );
+const links=[["Work","#projects"],["About","#about"],["Experience","#experience"],["Contact","#contact"]];
+const featuredIds=["indiax","roadguard","fishconnect","autoship"];
+const fmt=n=>String(n).padStart(2,"0");
+const safeMetric=p=>p.metric?.split("•")[0]?.trim();
+function Reveal({children,className=""}) {
+ const reduced=useReducedMotion();
+ return <Motion.div className={className} initial={reduced?false:{opacity:0,y:22}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.12}} transition={{duration:.65,ease:[.22,1,.36,1]}}>{children}</Motion.div>;
+}
+function Heading({n,label,title,description}) {return <div className="section-heading"><div className="eyebrow"><span>{n} /</span> {label}</div><div><h2>{title}</h2>{description&&<p>{description}</p>}</div></div>}
+function Orbital({scroll}) {
+ const reduced=useReducedMotion(); const rotate=useTransform(scroll,[0,1],[0,35]); const y=useTransform(scroll,[0,1],[0,85]);
+ return <Motion.div className="orbital" style={reduced?{}:{rotate,y}} aria-hidden="true"><svg viewBox="0 0 480 480" fill="none">
+ <defs><radialGradient id="orb"><stop stopColor="#4f9bcb" stopOpacity=".20"/><stop offset="1" stopColor="#4f9bcb" stopOpacity="0"/></radialGradient></defs>
+ <circle cx="240" cy="240" r="222" stroke="#465564" strokeDasharray="1 8"/><circle cx="240" cy="240" r="192" stroke="#314352"/><circle cx="240" cy="240" r="141" stroke="#3b596c" strokeDasharray="5 8"/><circle cx="240" cy="240" r="185" fill="url(#orb)"/>
+ {Array.from({length:18},(_,i)=><ellipse key={i} cx="240" cy="240" rx="195" ry={36+i*4} transform={'rotate('+i*10+' 240 240)'} stroke={i%4===0?"#69c5f4":"#496575"} opacity={i%4===0?.72:.32} strokeWidth=".9"/>)}
+ <g className="orbit-core"><circle cx="240" cy="240" r="8" fill="#a9e0ff"/><circle cx="240" cy="240" r="19" stroke="#a9e0ff" opacity=".45"/></g>
+ <path d="M240 12v456M12 240h456" stroke="#647b8b" strokeDasharray="2 11" opacity=".5"/>
+ <circle cx="240" cy="45" r="4" fill="#9bddff"/><circle cx="405" cy="315" r="4" fill="#9bddff"/><circle cx="91" cy="151" r="3" fill="#9bddff"/>
+ </svg><span className="orbit-label orb-top">FIG 01 / CONNECTED SYSTEMS</span><span className="orbit-label orb-bottom">MOBILE · WEB · INTELLIGENCE</span></Motion.div>;
+}
+function ProjectVisual({p,index}) {
+ const steps=p.architecture?.split("→").map(s=>s.trim())||[];
+ return <div className={'project-visual visual-'+index%4}><div className="visual-header"><span>SA / SYSTEM STUDY</span><span>{fmt(index+1)}</span></div>
+ <div className="visual-diagram" aria-label={"Architecture: "+p.architecture}>
+ <div className="diagram-grid"/><div className="diagram-inner">{steps.map((s,i)=><div className="diagram-step" key={s}><span className="node-num">{fmt(i+1)}</span><span>{s}</span>{i<steps.length-1&&<span className="node-arrow" aria-hidden="true">↓</span>}</div>)}</div>
+ </div><div className="visual-footer"><span>{p.category}</span><span>ARCHITECTURE / 01</span></div></div>;
+}
+function Project({p,index}) {return <Reveal className="project-row"><ProjectVisual p={p} index={index}/><div className="project-copy"><div className="eyebrow">{fmt(index+1)} / {p.status}</div><h3>{p.title}</h3><p>{p.description}</p><div className="tags">{p.tags.map(t=><span key={t}>{t}</span>)}</div><details><summary>Engineering notes <span>+</span></summary><p>{p.architecture}</p><ul>{p.highlights.map(h=><li key={h}>{h}</li>)}</ul>{safeMetric(p)&&<small>Project-reported metrics: {p.metric}</small>}</details><div className="project-links">{p.github&&<a href={p.github} target="_blank" rel="noreferrer">Source code <ArrowUpRight size={15}/></a>}{p.deploy&&<a href={p.deploy} target="_blank" rel="noreferrer">Live project <ArrowUpRight size={15}/></a>}</div></div></Reveal>}
+export default function App(){
+ const [menu,setMenu]=useState(false);const [resume,setResume]=useState(false);const [filter,setFilter]=useState("All");const [cert,setCert]=useState(null);const [status,setStatus]=useState("idle");
+ const hero=useRef(null);const {scrollYProgress}=useScroll();const {scrollYProgress:heroProgress}=useScroll({target:hero,offset:["start start","end start"]});const reduced=useReducedMotion();const heroY=useTransform(heroProgress,[0,1],[0,72]);
+ useEffect(()=>{if(!cert)return; const handler=e=>{if(e.key==="Escape")setCert(null)};window.addEventListener("keydown",handler);return()=>window.removeEventListener("keydown",handler)},[cert]);
+ const featured=projects.filter(p=>featuredIds.includes(p.id));const archive=projects.filter(p=>!featuredIds.includes(p.id));const categories=["All",...new Set(projects.map(p=>p.category))];const filtered=archive.filter(p=>filter==="All"||p.category===filter);
+ async function send(e){e.preventDefault();setStatus("sending");const form=e.currentTarget;try{const r=await fetch("https://formspree.io/f/mzdjdker",{method:"POST",headers:{"Accept":"application/json"},body:new FormData(form)});if(!r.ok)throw Error();form.reset();setStatus("success")}catch{setStatus("error")}}
+ return <div className="portfolio">
+ <a className="skip" href="#main">Skip to content</a><Motion.div className="progress" style={{scaleX:scrollYProgress}}/>
+ <header className="site-header"><a href="#home" className="wordmark" aria-label="Sameer Ahmed G, home">sameer<span>.</span></a><nav className={menu?"nav open":"nav"} aria-label="Main navigation">{links.map(([l,h])=><a key={h} href={h} onClick={()=>setMenu(false)}>{l}</a>)}<button onClick={()=>{setResume(true);setMenu(false)}} className="resume-link">Résumé <ArrowUpRight size={15}/></button></nav><button className="menu-toggle" aria-label={menu?"Close menu":"Open menu"} aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></header>
+ <main id="main">
+ <section ref={hero} className="hero shell" id="home"><div className="hero-top eyebrow"><span>INDEPENDENT ENGINEERING PORTFOLIO</span><span>CHENNAI, IN / 2026</span></div>
+ <Orbital scroll={heroProgress}/><Motion.div className="hero-main" style={reduced?{}:{y:heroY}}><div className="availability"><i/> Open to engineering opportunities</div><h1>Sameer<br/>Ahmed G<span>.</span></h1><div className="hero-divider"/><div className="hero-description"><h2>Mobile &amp; full-stack<br/>developer.</h2><p>I build connected digital products, from mobile interfaces and backend systems to applied AI.</p></div><div className="hero-actions"><a className="primary" href="#projects">Explore selected work <ArrowDown size={16}/></a><button className="secondary" onClick={()=>setResume(true)}>View résumé <ArrowUpRight size={16}/></button></div></Motion.div>
+ <div className="hero-bottom"><span>REACT NATIVE / TYPESCRIPT / GO / PYTHON</span><a href="#projects">SCROLL TO EXPLORE <ArrowDown size={14}/></a></div></section>
+ <section className="shell section" id="projects"><Heading n="01" label="SELECTED WORK" title="Built to solve something." description="Four selected systems spanning applied AI, product development and infrastructure."/>
+ <div className="projects">{featured.map((p,i)=><Project p={p} index={i} key={p.id}/>)}</div>
+ <div className="archive"><div className="archive-top"><h3>Project archive <sup>{archive.length}</sup></h3><div className="filters" aria-label="Filter projects">{categories.map(c=><button key={c} aria-pressed={filter===c} onClick={()=>setFilter(c)}>{c}</button>)}</div></div>{filtered.length===0&&<p>No projects in this category.</p>}{filtered.map((p,i)=><details className="archive-row" key={p.id}><summary><span className="mono">{fmt(i+1)}</span><span>{p.title}</span><span className="archive-category">{p.category}</span><span className="archive-plus">+</span></summary><div className="archive-detail"><p>{p.description}</p><p>{p.architecture}</p><ul>{p.highlights.map(h=><li key={h}>{h}</li>)}</ul><div className="tags">{p.tags.map(t=><span key={t}>{t}</span>)}</div><div className="project-links">{p.github&&<a href={p.github} target="_blank" rel="noreferrer">Source code <ArrowUpRight size={15}/></a>}{p.deploy&&<a href={p.deploy} target="_blank" rel="noreferrer">Live project <ArrowUpRight size={15}/></a>}</div></div></details>)}</div></section>
+ <section className="about-band" id="about"><div className="shell section"><Heading n="02" label="ABOUT" title="Curious by nature. Practical by design."/><Reveal className="about-layout"><figure><img src={portrait} alt="Portrait of Sameer Ahmed G" loading="lazy"/><figcaption> SAMEER AHMED G / CHENNAI, INDIA</figcaption></figure><div className="about-copy"><p className="lead">I'm a React Native developer at Truck Hai and an Information Technology undergraduate at SIMATS University.</p><p>My work sits at the intersection of mobile development, full-stack engineering and intelligent systems. I enjoy taking ideas from concept to implementation, working across UI, APIs, databases and deployment.</p><div className="facts"><div><strong>9.35</strong><span>Academic CGPA</span></div><div><strong>4</strong><span>Internships</span></div><div><strong>{projects.length}</strong><span>Portfolio projects</span></div></div><a className="text-link" href="#experience">See my background <ArrowUpRight size={16}/></a></div></Reveal></div></section>
+ <section className="shell section" id="skills"><Heading n="03" label="CAPABILITIES" title="Tools for the work." description="A practical toolkit, organized by the problems I use it to solve."/><div className="skill-grid">{skillGroups.map((g,i)=><Reveal key={g.title} className="skill"><span className="mono">/{fmt(i+1)}</span><h3>{g.title}</h3><div className="tags">{g.skills.map(s=><span key={s}>{s}</span>)}</div></Reveal>)}</div></section>
+ <section className="shell section" id="experience"><Heading n="04" label="EXPERIENCE" title="Learning through building."/><div className="timeline">{experiences.map(e=><Reveal className="experience" key={e.id}><div className="exp-date"><span>{e.period}</span><span>{e.location}</span></div><div><div className="exp-company">{e.company}{e.isCurrent&&<span className="current">CURRENT</span>}</div><h3>{e.role}</h3><p>{e.subline} · {e.type}</p><ul>{e.points.map(p=><li key={p.label}><strong>{p.label}.</strong> {p.desc}</li>)}</ul><div className="tags">{e.skills.map(s=><span key={s}>{s}</span>)}</div></div></Reveal>)}</div></section>
+ <section className="shell section" id="certificates"><Heading n="05" label="CREDENTIALS" title="Always in progress."/><div className="cert-list">{certificates.map((c,i)=><button className="cert-row" key={c.title} onClick={()=>setCert(c)}><span className="mono">{fmt(i+1)}</span><img src={c.image} alt="" loading="lazy"/><span><strong>{c.title}</strong><small>{c.issuer}{c.score?" · "+c.score:""}</small></span><span className="cert-date">{c.date}</span><ArrowUpRight size={19}/></button>)}</div></section>
+ <section className="contact-band" id="contact"><div className="shell section contact-layout"><div><div className="eyebrow">06 / CONTACT</div><h2>Let's build<br/>something<span>.</span></h2><p>Open to internships, engineering roles and interesting collaborations.</p><a className="email-link" href="mailto:sameerahmedg666@gmail.com">sameerahmedg666@gmail.com <ArrowUpRight size={19}/></a><div className="socials"><a href="https://github.com/Samxxr007" target="_blank" rel="noreferrer"><Github size={18}/> GitHub</a><a href="https://linkedin.com/in/Sameer2007" target="_blank" rel="noreferrer"><Linkedin size={18}/> LinkedIn</a><a href="mailto:sameerahmedg666@gmail.com"><Mail size={18}/> Email</a></div></div><form onSubmit={send} className="contact-form"><label>Name<input name="name" required autoComplete="name" placeholder="Your name"/></label><label>Email<input name="email" required type="email" autoComplete="email" placeholder="you@example.com"/></label><label>Subject<input name="subject" required placeholder="What are you working on?"/></label><label>Message<textarea name="message" required rows={4} placeholder="Tell me a little about it…"/></label><button className="primary" disabled={status==="sending"}>{status==="sending"?"Sending…":"Send message"} <ArrowUpRight size={16}/></button><p role="status">{status==="success"?"Message sent. Thank you!":status==="error"?"Unable to send. Please use the email link.":""}</p></form></div></section>
+ </main><footer className="shell footer"><span>© {new Date().getFullYear()} Sameer Ahmed G</span><span>DESIGNED WITH INTENT / BUILT WITH REACT</span><a href="#home">Back to top <ArrowUp size={15}/></a></footer>
+ <ResumeModal isOpen={resume} onClose={()=>setResume(false)}/>
+ {cert&&<div className="cert-dialog" role="dialog" aria-modal="true" aria-label={cert.title} onClick={()=>setCert(null)}><div className="cert-panel" onClick={e=>e.stopPropagation()}><button className="close-cert" aria-label="Close certificate" onClick={()=>setCert(null)}><X/></button><h3>{cert.title}</h3><img src={cert.image} alt={cert.title}/>{cert.credentialUrl&&<a href={cert.credentialUrl} target="_blank" rel="noreferrer">View credential <ArrowUpRight size={15}/></a>}</div></div>}
+ </div>;
 }
