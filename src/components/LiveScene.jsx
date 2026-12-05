@@ -4,7 +4,7 @@ const chapters = [
   ["home", "Opening / Identity"], ["projects", "01 / Selected work"], ["about","02 / About"],
   ["skills","03 / Capabilities"], ["experience","04 / Experience"], ["certificates","05 / Credentials"], ["contact","06 / Contact"]
 ];
-const palette = [[138,206,242],[133,216,198],[232,187,133],[150,179,246],[190,181,244],[138,206,242],[232,187,133]];
+const palette = [[237,171,118],[224,144,95],[241,200,145],[206,167,126],[201,141,112],[237,171,118],[242,194,141]];
 const lerp=(a,b,t)=>a+(b-a)*t;
 export default function LiveScene(){
   const canvasRef=useRef(null);
