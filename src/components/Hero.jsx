@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 import { User, Download, Eye, Sparkles, Code2, Cpu, Smartphone, Award, Terminal } from "lucide-react";
 import profileImg from "../assets/Sameer Ahmed G.jpg";
 import useLightMotion from "../hooks/useLightMotion";
@@ -22,20 +22,23 @@ const highlights = [
 
 export default function Hero() {
     const lightMotion=useLightMotion();
+    const reducedMotion=useReducedMotion();
+    const heroRef=useRef(null);
+    const heroVisible=useInView(heroRef, {amount: "some"});
     const [currentRoleIndex, setCurrentRoleIndex] = useState(0);
     const [isResumeOpen, setIsResumeOpen] = useState(false);
 
     useEffect(() => {
-        if(lightMotion)return;
+        if(reducedMotion || !heroVisible)return;
         const interval = setInterval(() => {
             setCurrentRoleIndex((prev) => (prev + 1) % dynamicRoles.length);
         }, 3200);
         return () => clearInterval(interval);
-    }, [lightMotion]);
+    }, [reducedMotion,heroVisible]);
 
     return (
         <>
-            <section id="home" className="w-full lg:min-h-screen flex items-center justify-center pt-24 lg:pt-28 pb-10 lg:pb-16 px-4 sm:px-6">
+            <section ref={heroRef} id="home" className="w-full lg:min-h-screen flex items-center justify-center pt-24 lg:pt-28 pb-10 lg:pb-16 px-4 sm:px-6">
                 <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between w-full gap-7 lg:gap-16">
 
                     {/* Text Content */}
@@ -72,7 +75,7 @@ export default function Hero() {
                         </motion.h1>
 
                         {/* Dynamic Animated Role Headline */}
-                        <div className="min-h-12 flex items-center mb-3">
+                        <div className="min-h-14 lg:min-h-12 flex items-center justify-center lg:justify-start w-full mb-3">
                             <AnimatePresence mode="wait">
                                 <motion.h2
                                     key={currentRoleIndex}
@@ -83,7 +86,7 @@ export default function Hero() {
                                     className="text-xl sm:text-2xl md:text-3xl font-semibold bg-gradient-to-r from-slate-100 via-slate-300 to-slate-400 bg-clip-text text-transparent flex items-center gap-2"
                                 >
                                     <Sparkles size={20} className="shrink-0" style={{ color: "var(--color-accent)" }} />
-                                    <span>{dynamicRoles[lightMotion?0:currentRoleIndex]}</span>
+                                    <span>{dynamicRoles[currentRoleIndex]}</span>
                                 </motion.h2>
                             </AnimatePresence>
                         </div>
@@ -166,6 +169,10 @@ export default function Hero() {
                         transition={{ duration: 0.6, type: "spring", bounce: 0.35 }}
                     >
                         <div className="relative group">
+                            {lightMotion && <div className="mobile-portrait-orbit" aria-hidden="true"><span/><i/></div>}
+                            {lightMotion && <div className="mobile-portrait-badge mobile-portrait-badge--one"><Code2 size={11}/> MOBILE</div>}
+                            {lightMotion && <div className="mobile-portrait-badge mobile-portrait-badge--two"><Cpu size={11}/> AI / IoT</div>}
+                            {!lightMotion && <>
                             {/* Outer Ambient Breathing Pulse */}
                             <motion.div
                                 animate={{
@@ -251,6 +258,7 @@ export default function Hero() {
                                 <span>Docker CI/CD</span>
                             </motion.div>
 
+                            </>}
                             <div
                                 className="relative w-40 h-40 sm:w-52 sm:h-52 lg:w-72 lg:h-72 xl:w-80 xl:h-80 rounded-full p-2.5 shadow-2xl transition-all duration-500"
                                 style={{

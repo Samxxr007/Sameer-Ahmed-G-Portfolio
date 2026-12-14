@@ -49,10 +49,10 @@ body {overflow-x:clip;}
 main section {scroll-margin-top:76px; min-width:0;}
 .mobile-static-background { position:fixed; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(ellipse at 80% 18%,color-mix(in srgb,var(--color-accent) 9%,transparent),transparent 65%),#020617; }
 @media (max-width:1023px),(pointer:coarse),(prefers-reduced-motion:reduce) {
-  html {scroll-behavior:auto;}
+
   .glass,.glass-card,[class*="backdrop-blur"] {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
   .glass-card:hover {transform:none;}
-  .animate-ping,.animate-pulse {animation:none!important;}
+
   main section:not(#home) {padding-block:3.5rem;}
   main section {max-width:100%;}
   .glass-card {min-width:0;}
@@ -60,3 +60,20 @@ main section {scroll-margin-top:76px; min-width:0;}
   button,a {touch-action:manipulation;}
 }
 @media (max-width:639px) {main section:not(#home) {padding-inline:1rem;} #about .glass-card,#skills .glass-card {padding:1.25rem;} #certificates .cert-card {max-width:calc(100vw - 56px);} }
+
+/* Mobile keeps animation: small transform/opacity layers instead of the full
+   desktop background, blur filters or continuous page-sized canvas. */
+.mobile-ambient-icon {position:absolute; color:var(--color-accent); opacity:.22; animation:mobile-drift 9s ease-in-out infinite; pointer-events:none;}
+.mobile-ambient-icon--code {top:20%;left:7%;}
+.mobile-ambient-icon--terminal {top:51%;right:7%;animation-delay:-3s;}
+.mobile-ambient-icon--cpu {bottom:12%;left:12%;animation-delay:-6s;}
+@keyframes mobile-drift {0%,100%{transform:translateY(0) rotate(-7deg);opacity:.18;}50%{transform:translateY(-18px) rotate(8deg);opacity:.32;}}
+.mobile-portrait-orbit {position:absolute;inset:-9px;border:1px dashed color-mix(in srgb,var(--color-accent) 55%,transparent);border-radius:50%;animation:portrait-orbit 14s linear infinite;pointer-events:none;}
+.mobile-portrait-orbit span,.mobile-portrait-orbit i {position:absolute;width:7px;height:7px;background:var(--color-accent);border-radius:50%;top:10%;left:14%;box-shadow:0 0 9px var(--color-accent);}
+.mobile-portrait-orbit i {top:auto;left:auto;bottom:10%;right:14%;width:5px;height:5px;}
+@keyframes portrait-orbit {to{transform:rotate(360deg);}}
+.mobile-portrait-badge {position:absolute;z-index:20;display:flex;align-items:center;gap:4px;padding:5px 7px;border:1px solid color-mix(in srgb,var(--color-accent) 35%,transparent);background:#0f172a;border-radius:8px;font:700 9px/1.2 var(--font-inter);letter-spacing:.04em;color:var(--color-accent);animation:mobile-badge-float 4s ease-in-out infinite;pointer-events:none;}
+.mobile-portrait-badge--one {top:6px;left:-25px;}
+.mobile-portrait-badge--two {bottom:4px;right:-22px;animation-delay:-2s;}
+@keyframes mobile-badge-float {0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}.mobile-ambient-icon,.mobile-portrait-orbit,.mobile-portrait-badge,.animate-ping,.animate-pulse{animation:none!important;}}

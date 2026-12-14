@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Terminal, Code2, Sparkles, Coffee } from "lucide-react";
 
 const CODE_SNIPPETS = [
@@ -14,7 +14,8 @@ const CODE_SNIPPETS = [
     "SELECT * FROM dreams;"
 ];
 
-export default function Preloader({ onComplete }) {
+export default function Preloader({ onComplete, lightMotion = false }) {
+    const reducedMotion = useReducedMotion();
     const [progress, setProgress] = useState(0);
     const [statusIndex, setStatusIndex] = useState(0);
     const [floatingCodes, setFloatingCodes] = useState([]);
@@ -29,69 +30,46 @@ export default function Preloader({ onComplete }) {
     ];
 
     useEffect(() => {
+        const duration = reducedMotion ? 750 : 2900;
+        const started = performance.now();
+        // Derive the visual progress from elapsed time: no nested state updates,
+        // random delay or stale completion timers after skip/unmount.
         const interval = setInterval(() => {
-            setProgress((prev) => {
-                if (prev >= 100) {
-                    clearInterval(interval);
-                    setTimeout(() => {
-                        onComplete();
-                    }, 650);
-                    return 100;
-                }
-                const increment = Math.floor(Math.random() * 3) + 2; // increments by 2-4 per step
-                const nextVal = Math.min(prev + increment, 100);
-
-                // Update status message based on progress bracket
-                const nextStatusIndex = Math.min(
-                    Math.floor((nextVal / 100) * statusMessages.length),
-                    statusMessages.length - 1
-                );
-                setStatusIndex(nextStatusIndex);
-
-                return nextVal;
-            });
-        }, 85);
-
-        // Spawn floating code snippets
-        const codeSpawner = setInterval(() => {
+            const value = Math.min(100, Math.floor((performance.now()-started)/duration*100));
+            setProgress(value);
+            setStatusIndex(Math.min(Math.floor(value / 100 * 6), 5));
+            if(value === 100) clearInterval(interval);
+        }, 90);
+        const complete = setTimeout(onComplete, duration+(reducedMotion?50:300));
+        const codeSpawner = !reducedMotion && setInterval(() => {
             const id = Math.random();
             const text = CODE_SNIPPETS[Math.floor(Math.random() * CODE_SNIPPETS.length)];
-            const startX = (Math.random() - 0.5) * 120; // range around laptop
+            const startX = (Math.random() - 0.5) * 120;
             const driftX = (Math.random() - 0.5) * 40;
-
-            setFloatingCodes((prev) => [...prev.slice(-5), { id, text, startX, driftX }]);
-        }, 380);
-
-        const handleKeyDown = (e) => {
-            if (e.key === "Escape") {
-                onComplete();
-            }
-        };
+            setFloatingCodes(prev => [...prev.slice(lightMotion ? -1 : -5), {id,text,startX,driftX}]);
+        }, lightMotion ? 650 : 380);
+        const handleKeyDown = e => { if(e.key === "Escape") onComplete(); };
         window.addEventListener("keydown", handleKeyDown);
-
-        return () => {
-            clearInterval(interval);
-            clearInterval(codeSpawner);
-            window.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [onComplete]);
+        return () => { clearInterval(interval); clearTimeout(complete); clearInterval(codeSpawner); window.removeEventListener("keydown", handleKeyDown); };
+    }, [onComplete,lightMotion,reducedMotion]);
 
     return (
         <motion.div
+            data-testid="portfolio-preloader"
             className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-950 select-none overflow-hidden"
             initial={{ opacity: 1 }}
             exit={{
                 opacity: 0,
-                scale: 1.03,
-                filter: "blur(15px)",
-                transition: { duration: 0.65, ease: [0.76, 0, 0.24, 1] }
+                scale: lightMotion ? 1 : 1.03,
+                ...(lightMotion ? {} : { filter: "blur(15px)" }),
+                transition: { duration: lightMotion ? 0.3 : 0.65, ease: [0.76, 0, 0.24, 1] }
             }}
             onClick={onComplete}
         >
             {/* Background Ambient Glow */}
             <div
-                className="absolute w-[500px] h-[500px] rounded-full blur-[140px] opacity-15 pointer-events-none"
-                style={{ backgroundColor: "var(--color-accent)" }}
+                className="absolute w-[min(85vw,500px)] aspect-square rounded-full opacity-15 pointer-events-none"
+                style={{ background: "radial-gradient(circle, var(--color-accent), transparent 70%)" }}
             />
 
             {/* Technical Grid Accent Overlay */}
@@ -106,7 +84,7 @@ export default function Preloader({ onComplete }) {
             <div className="relative flex flex-col items-center justify-center w-full max-w-md px-6 text-center z-10">
                 
                 {/* Stick Figure Developer Animation Scene */}
-                <div className="relative w-64 h-52 flex items-center justify-center">
+                <div className="relative w-[min(64vw,256px)] h-[min(48vw,208px)] flex items-center justify-center">
                     
                     {/* Floating Code Snippets Rising from Laptop */}
                     <AnimatePresence>
@@ -211,7 +189,7 @@ export default function Preloader({ onComplete }) {
                                     "M 73 80 L 88 88 L 102 96"
                                 ]
                             }}
-                            transition={{ duration: 0.22, repeat: Infinity, ease: "easeInOut" }}
+                            transition={{ duration: lightMotion ? 0.35 : 0.22, repeat: Infinity, ease: "easeInOut" }}
                         />
 
                         {/* Right Arm & Forearm Typing */}
@@ -228,7 +206,7 @@ export default function Preloader({ onComplete }) {
                                     "M 73 80 L 89 84 L 105 95"
                                 ]
                             }}
-                            transition={{ duration: 0.18, repeat: Infinity, ease: "easeInOut", delay: 0.08 }}
+                            transition={{ duration: lightMotion ? 0.32 : 0.18, repeat: Infinity, ease: "easeInOut", delay: 0.08 }}
                         />
 
                         {/* Laptop Base & Keyboard */}
@@ -305,9 +283,8 @@ export default function Preloader({ onComplete }) {
                 </div>
 
                 {/* Skip Hint */}
-                <p className="text-[10px] text-slate-600 font-mono mt-4 cursor-pointer hover:text-slate-400 transition-colors">
-                    Click anywhere or press ESC to skip
-                </p>
+                <p className="sr-only">Click anywhere or press ESC to skip</p>
+                <button type="button" onClick={(e)=>{e.stopPropagation();onComplete();}} className="text-xs text-slate-400 font-mono mt-3 px-4 py-3 rounded-lg border border-slate-700 hover:text-white">Skip intro</button>
 
             </div>
         </motion.div>

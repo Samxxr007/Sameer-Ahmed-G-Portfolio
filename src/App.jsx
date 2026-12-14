@@ -10,6 +10,7 @@ import Certificates from "./components/Certificates";
 import Contact from "./components/Contact";
 import ThemeCustomizer from "./components/ThemeCustomizer";
 import Preloader from "./components/Preloader";
+import MobileBackground from "./components/MobileBackground";
 import DynamicBackground from "./components/DynamicBackground";
 import { ThemeProvider } from "./context/ThemeContext";
 
@@ -18,7 +19,7 @@ import ClickSpark from "./components/ClickSpark";
 
 export default function App() {
   const lightMotion = useLightMotion();
-  const [isLoading, setIsLoading] = useState(!lightMotion);
+  const [isLoading, setIsLoading] = useState(true);
 
   const handleLoadingComplete = useCallback(() => {
     setIsLoading(false);
@@ -26,17 +27,17 @@ export default function App() {
 
   // Prevention of scroll when loading
   useEffect(() => {
-    if (isLoading && !lightMotion) {
+    if (isLoading) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "auto";
     }
     return () => { document.body.style.overflow = ""; };
-  }, [isLoading,lightMotion]);
+  }, [isLoading]);
 
   return (
     <ThemeProvider>
-    <MotionConfig reducedMotion={lightMotion ? "always" : "user"}>
+    <MotionConfig reducedMotion="user">
       <ClickSpark
         disabled={lightMotion}
         sparkColor="var(--color-accent, #ff7b00)"
@@ -47,8 +48,8 @@ export default function App() {
         easing="ease-out"
       >
         <AnimatePresence mode="wait">
-          {isLoading && !lightMotion ? (
-            <Preloader key="preloader" onComplete={handleLoadingComplete} />
+          {isLoading ? (
+            <Preloader key="preloader" onComplete={handleLoadingComplete} lightMotion={lightMotion} />
           ) : (
             <motion.div
               key="content"
@@ -57,7 +58,7 @@ export default function App() {
               transition={{ duration: 1, ease: [0.76, 0, 0.24, 1] }}
               className="min-h-screen text-slate-50 font-inter selection:bg-indigo-500/30 selection:text-white pb-8 sm:pb-16"
             >
-              {lightMotion ? <div className="mobile-static-background" aria-hidden="true"/> : <DynamicBackground />}
+              {lightMotion ? <MobileBackground /> : <DynamicBackground />}
               <ThemeCustomizer />
               <Navbar />
               <main className="flex flex-col items-center w-full">
