@@ -5,12 +5,12 @@ const experiences = [
     {
         id: "truck-hai",
         role: "React Native Developer Intern",
-        type: "Active Internship",
+        type: "Completed Internship",
         company: "Truck Hai",
         subline: "Logistics & Freight Mobility",
         location: "India · Remote",
-        period: "Jul 2026 - Present",
-        isCurrent: true,
+        period: "Jul 2026 - Sep 2026",
+        isCurrent: false,
         icon: Briefcase,
         points: [
             { label: "Cross-Platform Mobile Engineering", desc: "Architected and built core screens for the Truck Hai driver & fleet app using React Native, Expo, TypeScript, and Go." },
@@ -117,7 +117,7 @@ export default function Experience() {
                         Experience & <span style={{ color: "var(--color-accent)" }}>Education</span>
                     </h2>
                     <p className="text-slate-400 text-sm sm:text-base font-light">
-                        My active internships, engineering contributions, and academic milestones.
+                        My internships, engineering contributions, and academic milestones.
                     </p>
                 </motion.div>
 
@@ -199,7 +199,7 @@ export default function Experience() {
                                                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                                                             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                                                         </span>
-                                                        Active Internship
+                                                        {item.type}
                                                     </span>
                                                 ) : item.cgpa ? (
                                                     <span
