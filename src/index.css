@@ -43,3 +43,20 @@ html {
   border-color: rgba(255, 255, 255, 0.1);
   transform: translateY(-2px);
 }
+
+html,body,#root {width:100%; min-width:0;}
+body {overflow-x:clip;}
+main section {scroll-margin-top:76px; min-width:0;}
+.mobile-static-background { position:fixed; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(ellipse at 80% 18%,color-mix(in srgb,var(--color-accent) 9%,transparent),transparent 65%),#020617; }
+@media (max-width:1023px),(pointer:coarse),(prefers-reduced-motion:reduce) {
+  html {scroll-behavior:auto;}
+  .glass,.glass-card,[class*="backdrop-blur"] {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+  .glass-card:hover {transform:none;}
+  .animate-ping,.animate-pulse {animation:none!important;}
+  main section:not(#home) {padding-block:3.5rem;}
+  main section {max-width:100%;}
+  .glass-card {min-width:0;}
+  #home h1,#home h2 {overflow-wrap:anywhere;}
+  button,a {touch-action:manipulation;}
+}
+@media (max-width:639px) {main section:not(#home) {padding-inline:1rem;} #about .glass-card,#skills .glass-card {padding:1.25rem;} #certificates .cert-card {max-width:calc(100vw - 56px);} }

@@ -5,32 +5,34 @@ const skillGroups = [
     {
         title: "Mobile & Frontend",
         icon: <Layout size={24} />,
-        skills: ["React Native", "Expo", "React 19", "Next.js 14", "TypeScript", "Tailwind CSS"]
+        skills: ["React Native", "Expo", "Kotlin", "Jetpack Compose", "Android SDK", "React 19", "Next.js 14", "TypeScript", "Tailwind CSS"]
     },
     {
         title: "Backend & Cloud",
         icon: <Database size={24} />,
-        skills: ["Go (Golang)", "Node.js", "FastAPI", "PostgreSQL", "MongoDB", "Prisma"]
+        skills: ["Go (Golang)", "Node.js", "FastAPI", "PostgreSQL", "MongoDB", "Prisma", "MySQL", "SQLite", "Firebase", "Room"]
     },
     {
         title: "AI & Computer Vision",
         icon: <Cpu size={24} />,
-        skills: ["YOLOv11", "OpenCV", "Scikit-Learn", "REST APIs", "BFF Patterns"]
+        skills: ["YOLOv11", "OpenCV", "Scikit-Learn", "Pandas", "NumPy", "SciPy", "NLTK", "ETL / OLAP"]
     },
     {
         title: "DevOps & Tooling",
         icon: <Terminal size={24} />,
-        skills: ["Docker", "CI/CD", "GitHub Actions", "Git", "Vercel", "Render"]
+        skills: ["Docker", "CI/CD", "GitHub Actions", "Git", "Vercel", "Render", "Vitest", "Gradle", "Android lint"]
     },
     {
         title: "Core Languages",
         icon: <Code2 size={24} />,
-        skills: ["TypeScript", "JavaScript", "Go", "Python", "Java", "C/C++"]
+        skills: ["TypeScript", "JavaScript", "Go", "Python", "Java", "C/C++", "Kotlin", "R", "SQL"]
     },
     {
         title: "UI/UX & Interactive",
         icon: <Globe size={24} />,
-        skills: ["Framer Motion", "Material-UI", "Recharts", "Leaflet GIS", "Responsive UI"]
+        skills: ["Framer Motion", "Material-UI", "Recharts", "Leaflet GIS", "Responsive UI", "Three.js"]
+    },
+    {title:"Embedded & IoT", icon:<Cpu size={24}/>, skills:["ESP32","Arduino","PlatformIO","Bluetooth Classic","Sensor Integration"]
     }
 ];
 

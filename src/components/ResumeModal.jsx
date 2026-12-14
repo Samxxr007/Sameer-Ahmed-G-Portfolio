@@ -7,6 +7,8 @@ export default function ResumeModal({ isOpen, onClose }) {
     const embedUrl = "/Sameer_Ahmed_G_Resume.pdf";
 
     useEffect(() => {
+        if(!isOpen)return;
+        const previous=document.body.style.overflow;
         const handleKeyDown = (e) => {
             if (e.key === "Escape") onClose();
         };
@@ -15,12 +17,12 @@ export default function ResumeModal({ isOpen, onClose }) {
             document.body.style.overflow = "hidden";
             window.addEventListener("keydown", handleKeyDown);
         } else {
-            document.body.style.overflow = "auto";
+            document.body.style.overflow = previous;
         }
 
         return () => {
             window.removeEventListener("keydown", handleKeyDown);
-            document.body.style.overflow = "auto";
+            document.body.style.overflow = previous;
         };
     }, [isOpen, onClose]);
 
@@ -44,7 +46,7 @@ export default function ResumeModal({ isOpen, onClose }) {
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 15 }}
                         transition={{ type: "spring", damping: 25, stiffness: 260 }}
-                        className="relative w-full max-w-5xl h-[88vh] bg-slate-950 border border-slate-800/80 rounded-3xl shadow-[0_10px_50px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden z-10"
+                        className="relative w-full max-w-5xl h-[88dvh] bg-slate-950 border border-slate-800/80 rounded-3xl shadow-[0_10px_50px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden z-10"
                     >
                         {/* Header Bar */}
                         <div className="px-6 py-4 border-b border-slate-800/70 bg-slate-900/60 backdrop-blur-md flex items-center justify-between">

@@ -2,40 +2,44 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { User, Download, Eye, Sparkles, Code2, Cpu, Smartphone, Award, Terminal } from "lucide-react";
 import profileImg from "../assets/Sameer Ahmed G.jpg";
+import useLightMotion from "../hooks/useLightMotion";
+import {projects} from "../data/projects";
 import ResumeModal from "./ResumeModal";
 
 const dynamicRoles = [
-    "React Native & Mobile Developer",
-    "Full Stack Software Engineer",
-    "AI & Computer Vision Builder",
+    "Full Stack & Mobile Developer",
+    "Native Android & IoT Developer",
+    "Applied AI & Data Engineering",
     "Go & MERN Backend Engineer"
 ];
 
 const highlights = [
-    { label: "Flagship Projects", value: "12+", icon: Code2 },
+    { label: "Portfolio Projects", value: String(projects.length), icon: Code2 },
     { label: "Trained ML Models", value: "7+", icon: Cpu },
     { label: "Industry Internships", value: "4", icon: Smartphone },
     { label: "Academic CGPA", value: "9.35", icon: Award }
 ];
 
 export default function Hero() {
+    const lightMotion=useLightMotion();
     const [currentRoleIndex, setCurrentRoleIndex] = useState(0);
     const [isResumeOpen, setIsResumeOpen] = useState(false);
 
     useEffect(() => {
+        if(lightMotion)return;
         const interval = setInterval(() => {
             setCurrentRoleIndex((prev) => (prev + 1) % dynamicRoles.length);
         }, 3200);
         return () => clearInterval(interval);
-    }, []);
+    }, [lightMotion]);
 
     return (
         <>
-            <section id="home" className="w-full min-h-screen flex items-center justify-center pt-28 pb-16 px-6">
-                <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between w-full gap-12 lg:gap-16">
+            <section id="home" className="w-full lg:min-h-screen flex items-center justify-center pt-24 lg:pt-28 pb-10 lg:pb-16 px-4 sm:px-6">
+                <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between w-full gap-7 lg:gap-16">
 
                     {/* Text Content */}
-                    <div className="flex-1 flex flex-col items-center md:items-start text-center md:text-left order-2 md:order-1">
+                    <div className="flex-1 flex flex-col items-center lg:items-start text-center lg:text-left order-2 lg:order-1">
                         <motion.div
                             initial={{ opacity: 0, scale: 0.9 }}
                             animate={{ opacity: 1, scale: 1 }}
@@ -59,7 +63,7 @@ export default function Hero() {
                         </motion.div>
 
                         <motion.h1
-                            className="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white mb-3"
+                            className="text-[clamp(2.4rem,10vw,4.5rem)] font-black tracking-tight text-white mb-3"
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, delay: 0.1 }}
@@ -68,7 +72,7 @@ export default function Hero() {
                         </motion.h1>
 
                         {/* Dynamic Animated Role Headline */}
-                        <div className="h-12 md:h-14 flex items-center mb-5 overflow-hidden">
+                        <div className="min-h-12 flex items-center mb-3">
                             <AnimatePresence mode="wait">
                                 <motion.h2
                                     key={currentRoleIndex}
@@ -79,7 +83,7 @@ export default function Hero() {
                                     className="text-xl sm:text-2xl md:text-3xl font-semibold bg-gradient-to-r from-slate-100 via-slate-300 to-slate-400 bg-clip-text text-transparent flex items-center gap-2"
                                 >
                                     <Sparkles size={20} className="shrink-0" style={{ color: "var(--color-accent)" }} />
-                                    <span>{dynamicRoles[currentRoleIndex]}</span>
+                                    <span>{dynamicRoles[lightMotion?0:currentRoleIndex]}</span>
                                 </motion.h2>
                             </AnimatePresence>
                         </div>
@@ -90,7 +94,7 @@ export default function Hero() {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, delay: 0.3 }}
                         >
-                            Engineering high-performance mobile apps with <strong className="text-slate-200 font-semibold">React Native & Expo</strong>, intelligent AI architectures, and resilient full-stack systems with <strong className="text-slate-200 font-semibold">Go & modern Web tech</strong>.
+                            Building full-stack applications, native Android and React Native mobile apps, applied AI and data engineering, embedded ESP32 systems, and scalable backends with Go, TypeScript and Python.
                         </motion.p>
 
                         {/* Action CTA Buttons */}
@@ -141,7 +145,7 @@ export default function Hero() {
                                 return (
                                     <div
                                         key={idx}
-                                        className="p-3 rounded-xl bg-slate-900/40 border border-slate-800/50 flex flex-col items-center md:items-start"
+                                        className="p-3 rounded-xl bg-slate-900/40 border border-slate-800/50 flex flex-col items-center lg:items-start"
                                     >
                                         <div className="flex items-center gap-1.5 text-xs font-semibold mb-1" style={{ color: "var(--color-accent)" }}>
                                             <Icon size={14} />
@@ -156,7 +160,7 @@ export default function Hero() {
 
                     {/* Profile Image with Enhanced Outer Ambient Glow and Floating Orbitals */}
                     <motion.div
-                        className="flex-shrink-0 order-1 md:order-2 relative"
+                        className="flex-shrink-0 order-1 lg:order-2 relative"
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.6, type: "spring", bounce: 0.35 }}
@@ -173,7 +177,7 @@ export default function Hero() {
                                     repeat: Infinity,
                                     ease: "easeInOut"
                                 }}
-                                className="absolute -inset-4 rounded-full blur-3xl pointer-events-none"
+                                className="hidden lg:block absolute -inset-4 rounded-full blur-3xl pointer-events-none"
                                 style={{
                                     backgroundColor: "var(--color-accent)",
                                 }}
@@ -186,7 +190,7 @@ export default function Hero() {
                                     rotate: [0, 3, 0]
                                 }}
                                 transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
-                                className="hidden sm:flex absolute -top-4 -left-6 z-20 items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl backdrop-blur-md text-xs font-bold text-slate-200"
+                                className="hidden lg:flex absolute -top-4 -left-6 z-20 items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl backdrop-blur-md text-xs font-bold text-slate-200"
                                 style={{
                                     borderColor: "color-mix(in srgb, var(--color-accent) 40%, transparent)",
                                     boxShadow: `0 8px 25px color-mix(in srgb, var(--color-accent) 20%, transparent)`
@@ -203,7 +207,7 @@ export default function Hero() {
                                     rotate: [0, -3, 0]
                                 }}
                                 transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-                                className="hidden sm:flex absolute -top-2 -right-6 z-20 items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl backdrop-blur-md text-xs font-bold text-slate-200"
+                                className="hidden lg:flex absolute -top-2 -right-6 z-20 items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl backdrop-blur-md text-xs font-bold text-slate-200"
                                 style={{
                                     borderColor: "color-mix(in srgb, var(--color-accent) 40%, transparent)",
                                     boxShadow: `0 8px 25px color-mix(in srgb, var(--color-accent) 20%, transparent)`
@@ -220,7 +224,7 @@ export default function Hero() {
                                     rotate: [0, -2, 0]
                                 }}
                                 transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                                className="hidden sm:flex absolute -bottom-3 -left-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl backdrop-blur-md text-xs font-bold text-slate-200"
+                                className="hidden lg:flex absolute -bottom-3 -left-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl backdrop-blur-md text-xs font-bold text-slate-200"
                                 style={{
                                     borderColor: "color-mix(in srgb, var(--color-accent) 40%, transparent)",
                                     boxShadow: `0 8px 25px color-mix(in srgb, var(--color-accent) 20%, transparent)`
@@ -237,7 +241,7 @@ export default function Hero() {
                                     rotate: [0, 2, 0]
                                 }}
                                 transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
-                                className="hidden sm:flex absolute -bottom-2 -right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl backdrop-blur-md text-xs font-bold text-slate-200"
+                                className="hidden lg:flex absolute -bottom-2 -right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl backdrop-blur-md text-xs font-bold text-slate-200"
                                 style={{
                                     borderColor: "color-mix(in srgb, var(--color-accent) 40%, transparent)",
                                     boxShadow: `0 8px 25px color-mix(in srgb, var(--color-accent) 20%, transparent)`
@@ -248,7 +252,7 @@ export default function Hero() {
                             </motion.div>
 
                             <div
-                                className="relative w-52 h-52 sm:w-64 sm:h-64 md:w-72 md:h-72 lg:w-80 lg:h-80 rounded-full p-2.5 shadow-2xl transition-all duration-500"
+                                className="relative w-40 h-40 sm:w-52 sm:h-52 lg:w-72 lg:h-72 xl:w-80 xl:h-80 rounded-full p-2.5 shadow-2xl transition-all duration-500"
                                 style={{
                                     background: `linear-gradient(135deg, var(--color-slate-950), var(--color-accent))`,
                                     boxShadow: `0 0 45px color-mix(in srgb, var(--color-accent) 35%, transparent)`

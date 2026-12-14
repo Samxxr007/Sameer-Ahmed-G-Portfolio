@@ -32,7 +32,7 @@ export default function Navbar() {
             setScrolled(window.scrollY > 50);
         };
 
-        window.addEventListener("scroll", handleScroll);
+        window.addEventListener("scroll", handleScroll, {passive:true});
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
 
@@ -53,7 +53,7 @@ export default function Navbar() {
                 animate={{ y: 0 }}
                 transition={{ duration: 0.5, ease: "easeOut" }}
                 className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-                    scrolled ? "bg-slate-950/85 backdrop-blur-md border-b border-slate-800/50 shadow-lg" : "bg-transparent py-4"
+                    scrolled ? "bg-slate-950/85 backdrop-blur-md border-b border-slate-800/50 shadow-lg" : "bg-slate-950/90 xl:bg-transparent"
                 }`}
             >
                 {/* Slim Viewport Scroll Progress Bar */}
@@ -65,13 +65,13 @@ export default function Navbar() {
                     }}
                 />
 
-                <div className="max-w-7xl mx-auto px-6 lg:px-12 w-full h-16 flex items-center justify-between">
+                <div className="max-w-7xl mx-auto px-4 xl:px-8 w-full h-16 flex items-center justify-between">
                 <a href="#home" className="text-xl font-bold tracking-tight text-slate-100 transition-colors hover:text-[color:var(--color-accent)]">
                     Sameer <span style={{ color: "var(--color-accent)" }}>Ahmed G</span>
                 </a>
 
                 {/* Desktop Menu */}
-                <div className="hidden md:flex items-center gap-7">
+                <div className="hidden xl:flex items-center gap-5">
                     {links.map((link) => (
                         <a
                             key={link.name}
@@ -100,7 +100,7 @@ export default function Navbar() {
                 </div>
 
                 {/* Mobile Menu Button */}
-                <div className="flex items-center gap-3 md:hidden">
+                <div className="flex items-center gap-3 xl:hidden">
                     <button
                         onClick={handleThemeClick}
                         className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300"
@@ -110,8 +110,7 @@ export default function Navbar() {
                     </button>
                     <button
                         className="p-2 rounded-lg text-slate-300 hover:text-white focus:outline-none"
-                        onClick={() => setIsOpen(!isOpen)}
-                        aria-label="Toggle Navigation Menu"
+                        onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} aria-label={isOpen ? "Close navigation" : "Open navigation"}
                     >
                         {isOpen ? <X size={24} /> : <Menu size={24} />}
                     </button>
@@ -125,7 +124,7 @@ export default function Navbar() {
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -20 }}
-                        className="absolute top-16 left-0 right-0 bg-slate-900/98 backdrop-blur-2xl border-b border-slate-800 flex flex-col items-center py-6 gap-4 md:hidden shadow-2xl z-40"
+                        className="absolute top-16 left-0 right-0 bg-slate-900 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-slate-800 flex flex-col items-center py-5 gap-3 xl:hidden shadow-2xl z-40"
                     >
                         {links.map((link) => (
                             <a

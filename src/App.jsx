@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
@@ -13,10 +13,12 @@ import Preloader from "./components/Preloader";
 import DynamicBackground from "./components/DynamicBackground";
 import { ThemeProvider } from "./context/ThemeContext";
 
+import useLightMotion from "./hooks/useLightMotion";
 import ClickSpark from "./components/ClickSpark";
 
 export default function App() {
-  const [isLoading, setIsLoading] = useState(true);
+  const lightMotion = useLightMotion();
+  const [isLoading, setIsLoading] = useState(!lightMotion);
 
   const handleLoadingComplete = useCallback(() => {
     setIsLoading(false);
@@ -24,16 +26,19 @@ export default function App() {
 
   // Prevention of scroll when loading
   useEffect(() => {
-    if (isLoading) {
+    if (isLoading && !lightMotion) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "auto";
     }
-  }, [isLoading]);
+    return () => { document.body.style.overflow = ""; };
+  }, [isLoading,lightMotion]);
 
   return (
     <ThemeProvider>
+    <MotionConfig reducedMotion={lightMotion ? "always" : "user"}>
       <ClickSpark
+        disabled={lightMotion}
         sparkColor="var(--color-accent, #ff7b00)"
         sparkSize={11}
         sparkRadius={18}
@@ -42,7 +47,7 @@ export default function App() {
         easing="ease-out"
       >
         <AnimatePresence mode="wait">
-          {isLoading ? (
+          {isLoading && !lightMotion ? (
             <Preloader key="preloader" onComplete={handleLoadingComplete} />
           ) : (
             <motion.div
@@ -50,9 +55,9 @@ export default function App() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, ease: [0.76, 0, 0.24, 1] }}
-              className="min-h-screen text-slate-50 font-inter selection:bg-indigo-500/30 selection:text-white pb-20"
+              className="min-h-screen text-slate-50 font-inter selection:bg-indigo-500/30 selection:text-white pb-8 sm:pb-16"
             >
-              <DynamicBackground />
+              {lightMotion ? <div className="mobile-static-background" aria-hidden="true"/> : <DynamicBackground />}
               <ThemeCustomizer />
               <Navbar />
               <main className="flex flex-col items-center w-full">
@@ -68,6 +73,7 @@ export default function App() {
           )}
         </AnimatePresence>
       </ClickSpark>
+    </MotionConfig>
     </ThemeProvider>
   );
 }

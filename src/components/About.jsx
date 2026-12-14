@@ -17,11 +17,11 @@ export default function About() {
 
                     <div className="glass-card p-8 md:p-12 rounded-2xl w-full border border-slate-800/60 bg-slate-900/50">
                         <p className="text-lg md:text-xl text-slate-300 leading-relaxed mb-6 font-medium">
-                            React Native Developer at <span style={{ color: "var(--color-accent)" }}>Truck Hai</span> and 3rd-year B.Tech Student at <span style={{ color: "var(--color-accent)" }}>SIMATS University</span>.
+                            React Native Developer Intern at <span style={{ color: "var(--color-accent)" }}>Truck Hai</span> and 3rd-year B.Tech Student at <span style={{ color: "var(--color-accent)" }}>SIMATS University</span>.
                         </p>
 
                         <p className="text-base md:text-lg text-slate-400 leading-relaxed font-light">
-                            Highly motivated Software Engineer specializing in Mobile (React Native / Expo) and Full Stack development. Passionate about building robust cross-platform mobile apps, intelligent AI-backed platforms, and scalable backend microservices in Go, Node.js, and Python. Actively engineering real-world software while maintaining academic excellence at SIMATS.
+                            I build full-stack systems, cross-platform and native Android apps, applied AI and data platforms, and connected embedded devices. Recent work includes warehouse robot coordination, procurement ERP and QA, product-feedback analytics, aircraft digital twins and ESP32 voice control. I focus on maintainable architecture, testing, and practical engineering.
                         </p>
                     </div>
                 </motion.div>

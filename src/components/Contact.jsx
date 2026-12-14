@@ -101,7 +101,7 @@ export default function Contact() {
                             value="Chennai, India"
                             link="#"
                         />
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4">
                             <SocialCard
                                 icon={<Linkedin size={24} />}
                                 label="LinkedIn"
@@ -122,7 +122,7 @@ export default function Contact() {
                         initial={{ opacity: 0, scale: 0.95 }}
                         whileInView={{ opacity: 1, scale: 1 }}
                         viewport={{ once: true }}
-                        className="glass-card p-8 md:p-10 rounded-3xl border border-slate-800/60 bg-slate-900/40 relative overflow-hidden"
+                        className="glass-card p-4 sm:p-8 md:p-10 rounded-3xl border border-slate-800/60 bg-slate-900/40 relative overflow-hidden"
                     >
                         <AnimatePresence mode="wait">
                             {status === "success" ? (
@@ -281,7 +281,7 @@ function ContactInfoCard({ icon, label, value, link }) {
             </div>
             <div className="min-w-0 flex-1 overflow-hidden">
                 <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">{label}</p>
-                <p className="text-sm sm:text-base md:text-lg font-bold text-white group-hover:text-[color:var(--color-accent)] transition-colors truncate break-all">
+                <p className="text-sm sm:text-base md:text-lg font-bold text-white group-hover:text-[color:var(--color-accent)] transition-colors break-all">
                     {value}
                 </p>
             </div>

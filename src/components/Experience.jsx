@@ -4,7 +4,7 @@ import { Briefcase, GraduationCap, Calendar, MapPin, Sparkles, CheckCircle2 } fr
 const experiences = [
     {
         id: "truck-hai",
-        role: "React Native Developer",
+        role: "React Native Developer Intern",
         type: "Active Internship",
         company: "Truck Hai",
         subline: "Logistics & Freight Mobility",
@@ -129,7 +129,7 @@ export default function Experience() {
                         return (
                             <motion.div
                                 key={item.id}
-                                className="relative pl-8 md:pl-0"
+                                className="relative pl-0 md:pl-0"
                                 initial={{ opacity: 0, x: -20 }}
                                 whileInView={{ opacity: 1, x: 0 }}
                                 viewport={{ once: true, margin: "-50px" }}
@@ -156,7 +156,7 @@ export default function Experience() {
                                         
                                         {/* Timeline Dot Node */}
                                         <div
-                                            className="absolute -left-10 md:-left-[2.5rem] top-1 h-5 w-5 rounded-full border-4 border-slate-950 flex items-center justify-center z-10 shadow-[0_0_14px_var(--color-accent)]"
+                                            className="hidden md:flex absolute -left-10 md:-left-[2.5rem] top-1 h-5 w-5 rounded-full border-4 border-slate-950 items-center justify-center z-10 shadow-[0_0_14px_var(--color-accent)]"
                                             style={{ backgroundColor: "var(--color-accent)" }}
                                         >
                                             <div className="h-1.5 w-1.5 rounded-full bg-white"></div>
@@ -164,7 +164,7 @@ export default function Experience() {
 
                                         {/* Flowing Laser Timeline Connector Line */}
                                         {index !== experiences.length - 1 && (
-                                            <div className="absolute -left-[2.1rem] top-5 bottom-[-3rem] md:bottom-[-4rem] w-[2px] bg-slate-800 overflow-hidden">
+                                            <div className="hidden md:block absolute -left-[2.1rem] top-5 bottom-[-3rem] md:bottom-[-4rem] w-[2px] bg-slate-800 overflow-hidden">
                                                 <motion.div
                                                     animate={{ y: ["-100%", "200%"] }}
                                                     transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: index * 0.6 }}
@@ -174,7 +174,7 @@ export default function Experience() {
                                         )}
 
                                         {/* Glass Experience Card */}
-                                        <div className="group glass-card p-6 md:p-8 rounded-3xl border border-slate-800/80 bg-slate-900/50 hover:border-[color:var(--color-accent)]/40 hover:shadow-2xl transition-all">
+                                        <div className="group glass-card p-4 sm:p-6 md:p-8 rounded-3xl border border-slate-800/80 bg-slate-900/50 hover:border-[color:var(--color-accent)]/40 hover:shadow-2xl transition-all">
                                             
                                             {/* Role Header + Status */}
                                             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">

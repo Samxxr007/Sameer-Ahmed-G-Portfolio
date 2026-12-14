@@ -1,3 +1,4 @@
+import useLightMotion from "../hooks/useLightMotion";
 import { useRef, useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { Award, CheckCircle2, ChevronLeft, ChevronRight, Camera, ExternalLink } from "lucide-react";
@@ -66,6 +67,7 @@ const certificates = [
 ];
 
 export default function Certificates() {
+    const lightMotion=useLightMotion();
     const scrollRef = useRef(null);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isAutoPlaying, setIsAutoPlaying] = useState(true);
@@ -77,7 +79,7 @@ export default function Certificates() {
             if (scrollRef.current) {
                 const firstCard = scrollRef.current.querySelector('.cert-card');
                 if (firstCard) {
-                    setCardWidth(firstCard.offsetWidth + 32); // width + gap
+                    setCardWidth(firstCard.offsetWidth + parseFloat(getComputedStyle(scrollRef.current).columnGap || 0)); // width + gap
                 }
             }
         };
@@ -110,11 +112,11 @@ export default function Certificates() {
     // Auto-play logic
     useEffect(() => {
         let interval;
-        if (isAutoPlaying && cardWidth > 0) {
+        if (!lightMotion && isAutoPlaying && cardWidth > 0) {
             interval = setInterval(slideNext, 4000);
         }
         return () => clearInterval(interval);
-    }, [isAutoPlaying, slideNext, cardWidth]);
+    }, [isAutoPlaying, slideNext, cardWidth, lightMotion]);
 
     const handleDotClick = (index) => {
         setIsAutoPlaying(false);
@@ -159,14 +161,14 @@ export default function Certificates() {
                     {/* Scrollable Container */}
                     <div
                         ref={scrollRef}
-                        className="flex gap-8 overflow-x-auto no-scrollbar py-8 px-4 snap-x snap-mandatory scroll-smooth"
+                        className="flex gap-4 md:gap-8 overflow-x-auto no-scrollbar py-8 px-4 snap-x snap-mandatory scroll-smooth"
                         onMouseEnter={() => setIsAutoPlaying(false)}
                         onMouseLeave={() => setIsAutoPlaying(true)}
                     >
                         {certificates.map((cert, index) => (
                             <div
                                 key={index}
-                                className="cert-card min-w-[320px] md:min-w-[420px] snap-start"
+                                className="cert-card w-[min(80vw,360px)] shrink-0 md:w-[420px] snap-start"
                             >
                                 <div className="glass-card rounded-[2.5rem] border border-slate-800/60 bg-slate-900/40 overflow-hidden flex flex-col h-full shadow-2xl hover:border-[color:var(--color-accent)]/30 transition-colors duration-500">
                                     {/* Image Section */}
@@ -174,7 +176,7 @@ export default function Certificates() {
                                         <img
                                             src={cert.image}
                                             alt={cert.title}
-                                            className="w-full h-full object-cover object-top"
+                                            className="w-full h-full object-contain object-top"
                                         />
 
                                         {/* Verified Badge */}
